@@ -1,0 +1,268 @@
+{
+  "asset": {
+    "generator": "glTF-Transform v4.5.1",
+    "version": "2.0"
+  },
+  "accessors": [
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 22644,
+      "bufferView": 0,
+      "byteOffset": 0
+    },
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 35172,
+      "bufferView": 0,
+      "byteOffset": 45288
+    },
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 37659,
+      "bufferView": 0,
+      "byteOffset": 115632
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 4020,
+      "max": [
+        8.375848770141602,
+        16.878726959228516,
+        2.797043800354004
+      ],
+      "min": [
+        -1.5351202487945557,
+        4.7319488525390625,
+        -3.2490220069885254
+      ],
+      "bufferView": 1,
+      "byteOffset": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 4020,
+      "bufferView": 2,
+      "byteOffset": 0
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5126,
+      "count": 4020,
+      "bufferView": 3,
+      "byteOffset": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 18857,
+      "max": [
+        13.740179061889648,
+        22.657127380371094,
+        3.320786237716675
+      ],
+      "min": [
+        -9.955341339111328,
+        1.1995306015014648,
+        -3.4787323474884033
+      ],
+      "bufferView": 4,
+      "byteOffset": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 18857,
+      "bufferView": 5,
+      "byteOffset": 0
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5126,
+      "count": 18857,
+      "bufferView": 6,
+      "byteOffset": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 15207,
+      "max": [
+        11.631027221679688,
+        5.971731662750244,
+        2.599379539489746
+      ],
+      "min": [
+        -10.325664520263672,
+        -1.9999947547912598,
+        -2.602752923965454
+      ],
+      "bufferView": 7,
+      "byteOffset": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 15207,
+      "bufferView": 8,
+      "byteOffset": 0
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5126,
+      "count": 15207,
+      "bufferView": 9,
+      "byteOffset": 0
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 190952,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 190952,
+      "byteLength": 48240,
+      "byteStride": 12,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 239192,
+      "byteLength": 48240,
+      "byteStride": 12,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 287432,
+      "byteLength": 32160,
+      "byteStride": 8,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 319592,
+      "byteLength": 226284,
+      "byteStride": 12,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 545876,
+      "byteLength": 226284,
+      "byteStride": 12,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 772160,
+      "byteLength": 150856,
+      "byteStride": 8,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 923016,
+      "byteLength": 182484,
+      "byteStride": 12,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1105500,
+      "byteLength": 182484,
+      "byteStride": 12,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1287984,
+      "byteLength": 121656,
+      "byteStride": 8,
+      "target": 34962
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "dutch_ship_medium.bin",
+      "byteLength": 1409640
+    }
+  ],
+  "meshes": [
+    {
+      "name": "x-Boats-Dutch-medium-rigging-joined",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 6,
+            "NORMAL": 7,
+            "TEXCOORD_0": 8
+          },
+          "mode": 4,
+          "indices": 1
+        }
+      ]
+    },
+    {
+      "name": "x-Boats-Dutch-medium-baseB-joined",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 9,
+            "NORMAL": 10,
+            "TEXCOORD_0": 11
+          },
+          "mode": 4,
+          "indices": 2
+        }
+      ]
+    },
+    {
+      "name": "Plane.072",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 3,
+            "NORMAL": 4,
+            "TEXCOORD_0": 5
+          },
+          "mode": 4,
+          "indices": 0
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "dutch_ship_medium_rigging",
+      "mesh": 0
+    },
+    {
+      "name": "dutch_ship_medium_hull",
+      "mesh": 1
+    },
+    {
+      "name": "dutch_ship_medium_sails",
+      "mesh": 2
+    }
+  ],
+  "scenes": [
+    {
+      "name": "dutch_ship_medium",
+      "nodes": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "scene": 0
+}

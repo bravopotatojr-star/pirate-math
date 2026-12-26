@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="description" content="해적선을 직접 몰며 일차함수부터 미분까지 몸으로 겪는 수학 항해 게임">
+<meta property="og:title" content="Pirate Math: Black Potato">
+<meta property="og:description" content="해적선을 직접 몰며 일차함수부터 미분까지 몸으로 겪는 수학 항해">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bravopotatojr-star.github.io/pirate-math/">
+<meta property="og:image" content="https://bravopotatojr-star.github.io/pirate-math/assets/ui/share.jpg">
+<title>Pirate Math: Black Potato </title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@500;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/ui/icon.webp">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="turn"><i></i><p>휴대폰을 옆으로 돌려 주세요</p></div>
+<div id="stage">
+  <!-- 배경 -->
+  <div id="bg-a" class="bg"></div>
+  <div id="bg-b" class="bg"></div>
+  <canvas id="dust" width="1280" height="720"></canvas>
+  <div id="vignette"></div>
+
+  <!-- 8장: 길을 막은 일곱 척 -->
+  <div id="fleet"></div>
+
+  <!-- 인물 -->
+  <div id="chars">
+    <img id="ch-gyeol" class="char" alt="" draggable="false">
+    <img id="ch-dot" class="char" alt="" draggable="false">
+  </div>
+
+  <!-- 말하는 사람 초상 카드 -->
+  <div id="radio" class="hidden">
+    <img id="radio-face" class="radio-face" src="assets/characters/seojin.webp" alt="" draggable="false">
+    <div class="radio-head"><span class="radio-led"></span><span id="radio-name"></span></div>
+    <div class="radio-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <!-- 대화창 -->
+  <div id="dialog" class="hidden">
+    <div id="dlg-name"></div>
+    <div id="dlg-text"></div>
+    <div id="dlg-next">▼</div>
+  </div>
+
+  <!-- 선택 -->
+  <div id="choice" class="hidden"></div>
+
+  <!-- 일지 -->
+  <div id="journal" class="hidden">
+    <div class="journal-page">
+      <div id="journal-text"></div>
+      <svg id="journal-curve" viewBox="0 0 300 150" class="hidden">
+        <line x1="20" y1="130" x2="285" y2="130" class="jc-axis"/>
+        <line x1="150" y1="10" x2="150" y2="140" class="jc-axis"/>
+        <path d="M30 20 Q150 235 270 20" class="jc-curve"/>
+        <circle cx="150" cy="127" r="3.5" class="jc-dot"/>
+      </svg>
+      <div class="journal-hint">눌러서 덮기</div>
+    </div>
+  </div>
+
+  <!-- 퍼즐 -->
+  <div id="puzzle" class="hidden">
+    <canvas id="sea3d"></canvas><canvas id="seafx"></canvas>
+    <div id="chart-wrap">
+      <canvas id="chart"></canvas>
+      <div id="oxygen" class="hidden"></div>
+    </div>
+    <div id="recall" class="hidden"><div class="recall-card"><img class="recall-face" src="assets/characters/gion.webp" alt="" draggable="false"><div class="recall-main"><div id="recall-when"></div><canvas id="recall-fig" width="560" height="300"></canvas><div id="recall-line"><b id="recall-who"></b><span id="recall-text"></span></div><button id="recall-next" class="btn primary">다음</button></div></div></div>
+    <div id="touch"><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="up">돛 ▲</button><button data-k="down">돛 ▼</button><button data-k="fire">대포</button></div>
+    <aside id="panel">
+      <div id="pz-step"></div>
+      <h2 id="pz-title"></h2>
+      <div id="pz-mission"></div>
+      <div id="pz-controls"></div>
+      <div id="pz-extra"></div>
+      <div id="pz-msg"><div id="pz-msg-who"></div><div id="pz-msg-text"></div></div>
+      <div id="pz-buttons"></div>
+    </aside>
+  </div>
+
+  <!-- 장 카드 / 엔딩 -->
+  <div id="card" class="hidden"></div>
+
+  <!-- 옛 항로사의 기록 -->
+  <div id="record" class="hidden"></div>
+
+  <!-- 타이틀 -->
+  <div id="title">
+    <div class="title-inner">
+      <div class="title-sub">숫자로 길을 부르고, 손으로 배를 몬다</div>
+      <h1><span>PIRATE</span><span>MATH</span><span class="t-small">BLACK POTATO</span></h1>
+      <div class="title-buttons">
+        <button id="btn-continue" class="btn hidden">이어하기</button>
+      </div>
+      <div id="chapters"></div>
+      <div class="title-note">한 장에 항해 4번과 결투 1번 — 약 15~20분 · 키보드, 게임패드, 터치 · 소리를 켜면 더 좋습니다<br>게임패드는 단추를 한 번 누르면 연결됩니다 <button id="btn-credits">쓴 것과 고마운 사람들</button></div>
+    </div>
+  </div>
+
+  <!-- 상단 메뉴 -->
+  <div id="hud" class="hidden">
+    <div id="status"><span class="st-time"><b id="st-clock">17:07</b><i id="st-goal">/ 해넘이 17:47</i></span><span class="st-label">항해</span><span id="st-ships"></span><span class="st-star">★ <b id="st-stars">0</b></span></div>
+    <button id="hud-book" title="배운 것과 옛 뱃사람의 기록">일지</button>
+    <button id="hud-log" title="지난 대화">기록</button>
+    <button id="hud-skip" title="다음 조작까지 대화 넘기기">넘기기</button>
+    <button id="hud-speed" title="글자가 나오는 빠르기">글자 보통</button>
+    <button id="hud-sound" title="소리 켜기/끄기">소리 켬</button>
+    <button id="hud-full" title="전체 화면">전체 화면</button>
+  </div>
+  <div id="log" class="hidden"><div class="log-inner"><h3>지난 대화</h3><div id="log-list"></div><button id="log-close" class="btn">닫기</button></div></div>
+
+  <div id="book" class="hidden"><div class="book-inner"><h3>항해 일지</h3><div id="book-body"></div><button id="book-close" class="btn">닫기</button></div></div>
+
+  <div id="toast"></div>
+  <div id="fade"></div>
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/sea3d.js"></script>
+<script src="js/pad.js"></script>
+<script src="js/helm3.js"></script>
+<script src="js/helm4.js"></script>
+<script src="js/helm5.js"></script>
+<script src="js/helm6.js"></script>
+<script src="js/helm7.js"></script>
+<script src="js/helm8.js"></script>
+<script src="js/ship.js"></script>
+<script src="js/helm.js"></script>
+<script src="js/script.js"></script>
+<script src="js/script2.js"></script>
+<script src="js/script3.js"></script>
+<script src="js/script4.js"></script>
+<script src="js/script5.js"></script>
+<script src="js/script6.js"></script>
+<script src="js/script7.js"></script>
+<script src="js/script8.js"></script>
+<script src="js/comic.js"></script>
+<script src="js/vn.js"></script>
+</body>
+</html>

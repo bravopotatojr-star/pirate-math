@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- 효과 시험 화면: 게임을 거치지 않고 3D 바다만 띄운다.
+     /js/sea3/_dev.html?s=duel|day|gold|storm|fog|sunset  &auto=1(자동 포격)  &v=0~1(속력)  &hp=0~1(적선 체력)
+     콘솔: DEV.fire() DEV.foeFire(hit) DEV.splash() DEV.hit() DEV.flash() DEV.o.{v,storm,hp,pause,...} DEV.stat() -->
+<meta charset="utf-8"><title>sea3 효과 시험</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#wrap{position:fixed;inset:0}canvas{position:absolute;inset:0;width:100%;height:100%}#seafx{pointer-events:none}#hud{position:fixed;left:8px;top:6px;color:#fff;font:12px monospace;text-shadow:0 0 3px #000;z-index:5}</style>
+<div id="wrap"><canvas id="sea"></canvas><canvas id="seafx"></canvas></div><div id="hud"></div>
+<script type="module">
+import { create } from './main.js';
+const q = new URLSearchParams(location.search), mode = q.get('s') || 'duel';
+const sea = await create(document.getElementById('sea'), document.getElementById('seafx'));
+const o = { v: q.has('v') ? +q.get('v') : 0.8, storm: mode === 'storm' ? 0.9 : 0, hp: q.has('hp') ? +q.get('hp') : 1, pause: false, auto: q.get('auto') === '1', turn: mode === 'duel' ? 0.05 : 0.03, rudder: 0, spray: 0, flash: 0, shake: 0, myhp: null, wp: mode !== 'duel', speed: 1, cine: null, foeAng: 1.4, boatHp: null, steps: null, steps2: null, parallel: 0, cineKind: null, flare: null, alert: null, look: null, topdown: null };
+const duel = mode === 'duel';
+const sceneCfg = { duel: mode === 'duel' ? {} : null, route: [{ x: 3, y: 2, name: q.get('prize') === 'cave' ? '보물 동굴 (3, 2)' : '열쇠 섬 (3, 2)' }], marks: [{ kind: 'island', x: 3, y: 3, r: 0.8, h: 0.6 }, { kind: 'buoy', x: 1.5, y: 0.5 }, { kind: 'ship', x: -1.5, y: 2 }, { kind: 'wreck', x: 4, y: -1 }], reef: mode === 'storm' ? [[2, -2], [3, -2.5], [4, -2]] : null }; sea.scene(sceneCfg);
+const b = { x: 0.6, y: 0.4, th: 0.3, v: 0 }, foe = { x: 1.2, y: 1.3, th: 0.3 }, fx = [], balls = [];
+let t = 0, last = performance.now(), acc = 0, n = 0, ms = 0, frame = 0, autoT = 2, lastSlope = 0;
+const wrap = a => { while (a > Math.PI) a -= 6.2832; while (a < -Math.PI) a += 6.2832; return a; };
+const smoke = (x, y, th) => [1, -1].forEach(s => fx.push({ type: 'smoke', x: x + Math.cos(th + s * Math.PI / 2) * 0.12, y: y + Math.sin(th + s * Math.PI / 2) * 0.12, age: 0 }));
+const aimNow = () => { const side = wrap(Math.atan2(foe.y - b.y, foe.x - b.x) - b.th), beam = b.th + (side > 0 ? 1 : -1) * Math.PI / 2; return [b.x, b.y, b.x + Math.cos(beam) * 1.7, b.y + Math.sin(beam) * 1.7]; };
+const DEV = window.DEV = { o, b, foe, fx, balls, sea,
+  fire(hit) { const a = aimNow(); o.shake = 1; smoke(b.x, b.y, b.th); balls.push({ x0: b.x, y0: b.y, x1: hit ? foe.x : a[2], y1: hit ? foe.y : a[3], k: 0, hit: !!hit, foe: false }); },
+  foeFire(hit) { smoke(foe.x, foe.y, foe.th); balls.push({ x0: foe.x, y0: foe.y, x1: b.x + (hit ? 0 : 0.45), y1: b.y + (hit ? 0 : -0.4), k: 0, hit: !!hit, foe: true }); },
+  splash(dx, dy) { fx.push({ type: 'splash', x: b.x + (dx == null ? 0.8 : dx), y: b.y + (dy == null ? 0.6 : dy), age: 0 }); },
+  hit() { fx.push({ type: 'hit', x: foe.x, y: foe.y, age: 0 }); },
+  flash() { o.flash = 1; }, slam() { o.spray = 1; },
+  stat() { return { fps: Math.round(n / Math.max(acc, 1e-3)), renderMs: +(ms / Math.max(n, 1)).toFixed(2), calls: sea.debug.renderer.info.render.calls, tris: sea.debug.renderer.info.render.triangles, px: sea.debug.renderer.domElement.width + 'x' + sea.debug.renderer.domElement.height }; },
+  reset() { acc = n = ms = 0; }, rescene() { sea.scene(sceneCfg); }, arrive() { b.x = 3; b.y = 2; o.v = 0; b.v = 0; o.cine = t; },
+  step(dt) { tick(dt); } };
+function tick(dt) {
+  t += dt; frame++;
+  const full = 0.222; b.v += (o.v * full - b.v) * Math.min(1, dt * 1.5); b.th += o.turn * dt + o.rudder * 0.4 * dt; b.x += Math.cos(b.th) * b.v * dt; b.y += Math.sin(b.th) * b.v * dt;
+  if (duel) { const want = b.th, gx = b.x + Math.cos(b.th + o.foeAng) * 0.95, gy = b.y + Math.sin(b.th + o.foeAng) * 0.95; foe.th = want; foe.x += (gx - foe.x) * Math.min(1, dt * 0.8); foe.y += (gy - foe.y) * Math.min(1, dt * 0.8); }
+  for (let i = balls.length - 1; i >= 0; i--) { const p = balls[i]; p.k += dt / 0.55; if (p.k < 1) continue; balls.splice(i, 1); fx.push({ type: p.hit ? 'hit' : 'splash', x: p.x1, y: p.y1, age: 0 }); if (p.hit) { if (p.foe) { o.flash = 0.5; o.shake = 1; } else o.hp = Math.max(0, o.hp - 0.34); } }
+  for (let i = fx.length - 1; i >= 0; i--) { fx[i].age += dt; if (fx[i].age > 1.6) fx.splice(i, 1); }
+  o.shake = Math.max(0, o.shake - dt * 2.5); o.flash = Math.max(0, o.flash - dt * 2.2); o.spray = Math.max(0, o.spray - dt * 1.6);
+  if (o.storm > 0.3) { const slope = sea.wave(b.x + Math.cos(b.th) * 0.25, -(b.y + Math.sin(b.th) * 0.25), t, o.storm)[0] - sea.wave(b.x, -b.y, t, o.storm)[0]; if (lastSlope > 0.05 && slope <= 0.05) o.spray = 1; lastSlope = slope; if (o.storm > 0.6 && Math.random() < dt * 0.09 * o.storm) o.flash = 1; }
+  if (o.auto && (autoT -= dt) <= 0) { autoT = 2.4; const k = Math.floor(t / 2.4) % 4; if (k === 0) DEV.fire(false); else if (k === 1) DEV.fire(true); else if (k === 2) DEV.foeFire(false); else DEV.foeFire(true); }
+  const s = { t, dt, rdt: dt, boat: Object.assign({}, b, o.myhp == null ? {} : { hp: o.myhp }), rudder: o.rudder + o.turn * 2, storm: o.storm, sky: ['gold', 'sunset', 'day', 'fog', 'storm'].includes(mode) ? mode : (duel ? 'gold' : undefined), fog: mode === 'fog', sail: 2 * Math.min(1, o.v * 1.2), flash: o.flash, line: duel ? null : [b.x, b.y, 3, 2], wp: o.wp && !duel ? { x: 3, y: 2 } : null,
+    labels: [{ x: 0, y: 0, name: '등대', h: 0.75 }], ships: duel || o.foe ? [{ x: foe.x, y: foe.y, yaw: foe.th, kind: 'rival', hp: o.hp }] : [], spray: o.spray, shake: o.shake,
+    steps: o.steps, steps2: o.steps2, cineKind: o.cineKind || undefined, scene: o.cineKind || undefined, look: o.look || undefined, topdown: o.topdown == null ? undefined : o.topdown, flare: o.flare || undefined, alert: o.alert || undefined, parallel: o.parallel, cine: o.cine == null ? null : t - o.cine, boatHp: o.boatHp == null ? undefined : o.boatHp, fx: duel ? fx.concat(balls.map(p => ({ type: 'ball', x: p.x0 + (p.x1 - p.x0) * p.k, y: p.y0 + (p.y1 - p.y0) * p.k, h: 0.1 + Math.sin(Math.PI * p.k) * 0.28 }))) : null, aim: duel && b.v > 0.01 ? aimNow() : null };
+  const t0 = performance.now(); sea.render(s); ms += performance.now() - t0; n++;
+}
+function loop(now) { const dt = Math.min(0.1, (now - last) / 1000); last = now; acc += dt; if (!o.pause) tick(dt * o.speed); if (frame % 30 === 0) { const st = DEV.stat(); document.getElementById('hud').textContent = q.get('hud') === '0' ? '' : `${st.fps}fps js ${st.renderMs}ms calls ${st.calls} tris ${st.tris} ${st.px}`; if (acc > 3) DEV.reset(); } requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+// ?deck=x,y,z,보는거리,보는높이,화각 : 갑판 시점 자리 시험 (숫자만). deck=0이면 끔
+if (q.get("deck")) { const n = q.get("deck").split(",").map(Number), D = sea.debug.DECK; if (n.length < 6) D.on = false; else { D.pos = n.slice(0, 3); D.look = n[3]; D.lookY = n[4]; D.fov = n[5]; D.duelPos = n.slice(0, 3); } }
+// ?scene=<이름>: 미리 정해 둔 장면만 받는다 (창 없는 브라우저로 찍을 때 쓴다)
+const adv = sec => { for (let i = 0; i < Math.round(sec * 60); i++) DEV.step(1 / 60); };
+const SCENES = {
+  steps() { b.x = -3; b.y = -1.6; b.th = 0.6; o.turn = 0; o.steps = { x: -3, y: -2, a: 1, n: 5, done: 1 }; DEV.rescene(); adv(2.5); },
+  steps2() { b.x = 1.2; b.y = -3.6; b.th = 0.9; o.turn = 0; o.steps = { x: 1, y: -4, a: 2, n: 3, done: 0 }; DEV.rescene(); adv(2.5); },
+  stepsDown() { b.x = -2; b.y = 1.2; b.th = -0.9; o.turn = 0; o.steps = { x: -3, y: 2, a: -2, n: 3, done: 1 }; DEV.rescene(); adv(2.5); },
+  parallel() { o.turn = 0; b.x = -3; b.y = -2; foe.x = -3; foe.y = -1; adv(8); o.parallel = 0.9; adv(0.5); o.parallel = 1; adv(0.15); },
+  idle() { o.turn = 0; o.v = 0; b.v = 0; DEV.rescene(); adv(3); },
+  win() { o.turn = 0; b.x = -3; b.y = -2; foe.x = -3; foe.y = -1; adv(6); o.cine = 0; o.v = 0.2; adv(4); },
+  arrive() { o.turn = 0; adv(3); DEV.arrive(); adv(5); },
+  rescue() { o.turn = 0; adv(3); o.v = 0.1; o.cine = 0; o.cineKind = 'rescue'; o.alert = '뗏목이 보인다!'; adv(5); },
+  cave() { o.turn = 0; adv(3); DEV.arrive(); o.cineKind = 'cave'; adv(5); },
+  hurt2() { o.turn = 0; b.x = -3; b.y = -2; foe.x = -3; foe.y = -1; o.hp = 0.34; adv(8); },
+  hurt3() { o.turn = 0; b.x = -3; b.y = -2; foe.x = -3; foe.y = -1; o.hp = 0.34; adv(6); o.hp = 0; o.cine = 0; o.v = 0.2; adv(4); },
+  steps3() { o.turn = 0; b.x = -3; b.y = -2; foe.x = -3; foe.y = -1; o.steps = { x: -3, y: -2, a: 1, n: 4, done: 1 }; o.steps2 = { x: -3, y: -1, a: 2, n: 3, done: 0 }; adv(7); },
+  look() { o.turn = 0; b.x = -3; b.y = -2; foe.x = -3; foe.y = -1; adv(6); o.look = { x: foe.x - 1, y: foe.y - 0.5 }; adv(1); },
+  pick() { o.turn = 0; b.x = -3; b.y = -2; foe.x = -2; foe.y = -1; o.steps = { x: -3, y: -2, a: 1, n: 4, done: 1 }; o.steps2 = { x: -2, y: -1, a: 2, n: 3, done: 0 }; adv(6); o.topdown = true; adv(1.2); },
+  pickLow() { o.turn = 0; b.x = -3; b.y = -2; foe.x = -2; foe.y = -1; o.steps2 = { x: -2, y: -1, a: 2, n: 3, done: 0 }; adv(7); },
+  cave9() { o.turn = 0; adv(3); DEV.arrive(); o.cineKind = 'cave'; adv(9); },
+  fast() { o.turn = 0; o.v = 1; adv(8); },
+  perfFast() { o.turn = 0; o.v = 1; adv(6); SCENES.perf(true); },
+  palms() { o.turn = 0; b.x = 3; b.y = 1.6; b.th = 1.2; o.v = 0; b.v = 0; DEV.rescene(); adv(2); },
+  sail() { o.turn = 0; adv(5); },
+  perf0() { SCENES.perf(true); },
+  perfCave() { o.turn = 0; adv(2); DEV.arrive(); o.cineKind = 'cave'; adv(4); SCENES.perf(true); },
+  perf(plain) { if (plain !== true) { o.steps = { x: -3, y: -2, a: 1, n: 5, done: 2 }; o.parallel = 0.8; } o.boatHp = 0.4; adv(3); const c = document.querySelector('canvas'), gl = c.getContext('webgl2'), px = new Uint8Array(4), ts = [];
+    for (let i = 0; i < 150; i++) { const t0 = performance.now(); DEV.step(1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); ts.push(performance.now() - t0); } ts.sort((x, y) => x - y);
+    console.log('PERF ' + c.width + 'x' + c.height + ' med ' + ts[75].toFixed(2) + ' p95 ' + ts[142].toFixed(2) + ' calls ' + DEV.stat().calls); },
+};
+if (Object.prototype.hasOwnProperty.call(SCENES, q.get('scene') || '')) { o.pause = true; try { SCENES[q.get('scene')](); } catch (e) { console.error(e); } }
+</script>
