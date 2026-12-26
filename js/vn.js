@@ -22,24 +22,6 @@
   window.addEventListener('resize', fit); fit();
   $('stage').addEventListener('scroll', () => { $('stage').scrollTop = 0; $('stage').scrollLeft = 0; });
 
-  // ----- 배경에 떠다니는 별가루 -----
-  (function dust() {
-    const c = $('dust'), g = c.getContext('2d');
-    const ps = Array.from({ length: 46 }, () => ({ x: Math.random() * 1280, y: Math.random() * 720, r: Math.random() * 1.6 + 0.4, v: 4 + Math.random() * 10, p: Math.random() * 6.28 }));
-    let last = performance.now();
-    function f(now) {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      g.clearRect(0, 0, 1280, 720);
-      for (const p of ps) {
-        p.y -= p.v * dt; p.x += Math.sin(now / 1500 + p.p) * 0.12;
-        if (p.y < -5) { p.y = 725; p.x = Math.random() * 1280; }
-        g.fillStyle = `rgba(190,240,235,${0.22 + 0.2 * Math.sin(now / 700 + p.p)})`;
-        g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.283); g.fill();
-      }
-      requestAnimationFrame(f);
-    }
-    requestAnimationFrame(f);
-  })();
 
   // 대본에 rescued가 없는 장은 '항해 n / 4'를 보고 위쪽 동그라미를 채운다
   CHAPTERS.forEach(ch => { if (ch.story.some(s => s.rescued != null)) return; let n = 0; ch.story.forEach(s => { if (s.checkpoint) s.rescued = n; const m = s.helm && MISSIONS[s.helm], k = m && /항해 (\d)/.exec(m.step || ''); if (k) { n = +k[1]; } }); ch.story.forEach((s, i) => { if (s.checkpoint && s.post && s.rescued == null) s.rescued = n; }); });

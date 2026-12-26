@@ -453,7 +453,7 @@ const Sound = (() => {
   }
 
   function preload() {
-    ['adventure', 'shanty', 'tense', 'dawn', 'fleet'].forEach(n => load('bgm', 'bgm_' + n));
+    setTimeout(() => ['tense', 'dawn', 'fleet', 'adventure', 'shanty'].forEach((n, i) => setTimeout(() => load('bgm', 'bgm_' + n), i * 5000)), 9000);   // 배경음은 쓰는 것부터 읽고 나머지는 천천히
     ['click', 'dial', 'success', 'miss', 'page', 'buoy', 'unlock', 'star', 'fail', 'cannon', 'hit', 'debris', 'splash', 'geyser', 'gull', 'gull2', 'gull3', 'whale', 'cheer', 'bell', 'sail', 'sail2', 'rope', 'creak', 'clang', 'chain'].forEach(n => load('sfx', 'sfx_' + n));
     if (ac()) Object.keys(LOOPS).forEach(buffer);
   }

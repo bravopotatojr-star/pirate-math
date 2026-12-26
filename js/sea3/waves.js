@@ -27,12 +27,17 @@ export function wave(x, z, t, s) {
   return [tmp[0], tmp[1], tmp[2]];
 }
 // 할당 없이 높이만
+// (매 장면 수천 번 부르므로 필요한 값만 계산한다. 결과는 wave()[0]과 같다)
+const KX = WAVES.map(w => w[0] * w[2]), KZ = WAVES.map(w => w[1] * w[2]), OX = WAVES.map(w => w[0] * w[3] * CHOP), OZ = WAVES.map(w => w[1] * w[3] * CHOP), WA = WAVES.map(w => w[3]), WV = WAVES.map(w => w[4]), WN = WAVES.length;
 export function waveY(x, z, t, s) {
-  raw(x, z, t, s, tmp);
-  const px = x - tmp[3], pz = z - tmp[4];
-  raw(px, pz, t, s, tmp);
-  raw(x - tmp[3], z - tmp[4], t, s, tmp);
-  return tmp[0];
+  const am = amp(s); let px = x, pz = z;
+  for (let r = 0; r < 2; r++) {
+    let ox = 0, oz = 0;
+    for (let i = 0; i < WN; i++) { const c = Math.cos(KX[i] * px + KZ[i] * pz + t * WV[i]); ox += OX[i] * c; oz += OZ[i] * c; }
+    px = x - ox * am; pz = z - oz * am;
+  }
+  let h = 0; for (let i = 0; i < WN; i++) h += WA[i] * Math.sin(KX[i] * px + KZ[i] * pz + t * WV[i]);
+  return h * am;
 }
 
 const f = (v, n) => v.toFixed(n == null ? 4 : n);

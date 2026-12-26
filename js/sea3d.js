@@ -433,7 +433,8 @@ var Sea3D = (() => {
   };
   // three.js 화면 불러오기 (모듈·모형을 다 읽은 뒤에 바꿔 끼운다. 실패하면 그대로 둔다)
   if (typeof document !== 'undefined' && !/[?&]sea=legacy/.test(location.search)) {
-    api.ready = import('./sea3/main.js').then(m => {
+    // 첫 화면(제목 그림과 단추)을 먼저 다 띄운 뒤에 3D를 읽는다
+    api.ready = new Promise(r => document.readyState === 'complete' ? r() : window.addEventListener('load', () => r(), { once: true })).then(() => import('./sea3/main.js')).then(m => {
       const cv = document.createElement('canvas');
       return m.create(cv, document.getElementById('seafx')).then(t => {
         putCanvas(cv); impl = t; api.impl = t;

@@ -140,7 +140,7 @@ export async function create(canvas, fxCanvas) {
   let stat = null, bobbers = [], anchored = [], beam = null, hasReef = false, reefPts = [], reefAcc = 0, prize = null, prizeAcc = 0, chestMat = null;
   const pool = []; // 움직이는 다른 배
   const cam = new ChaseCam(), pal = {}; let palKey = null;
-  let qLast = 0, qAvg = 16, qSlow = 0, qLevel = /[?&]q=([0-3])/.test(location.search) ? +RegExp.$1 : 0, streak = []; let stepDone2 = -1; let stepDone = -1, parPrev = 0, parFlash = 0, stepSp = null; let sailOpen = 0, whale = null, whaleNext = 0, dol = null, dolNext = 0, sprayOn = false, sprayAcc = 0, mistAcc = 0, bowPrev = null, slamCd = 0;
+  let qLast = 0, qAvg = 16, qSlow = 0, qLevel = /[?&]q=([0-3])/.test(location.search) ? +RegExp.$1 : matchMedia('(pointer: coarse)').matches ? 1 : 0, streak = []; let stepDone2 = -1; let stepDone = -1, parPrev = 0, parFlash = 0, stepSp = null; let sailOpen = 0, whale = null, whaleNext = 0, dol = null, dolNext = 0, sprayOn = false, sprayAcc = 0, mistAcc = 0, bowPrev = null, slamCd = 0;
   const v3 = new THREE.Vector3(), tgt = new THREE.Vector3();
 
   // 파도 위에 배를 띄운다: 네 점의 수면 높이 → 높이·앞뒤·좌우 기울기 (용수철로 따라감)
@@ -248,7 +248,9 @@ export async function create(canvas, fxCanvas) {
     const put = (p, c) => { shPos.set(p, k * 3); shCol.set(c, k * 4); k++; };
     list.forEach(q => { const L = q.x1 - q.x0, n = Math.max(2, Math.ceil(Math.abs(L) / 0.22)), m = q.lit ? 22 : 8, dy = q.lit ? 0.02 : 0.03;
       const at = (i, j) => { const u = i / n, v = j / m * 2 - 1, w = q.w0 + (q.w1 - q.w0) * u, x = q.x0 + L * u, y = q.y0 + (q.y1 - q.y0) * u + v * w; return [x, waveY(x, -y, t, st) + dy, -y]; }, al = (i, j) => q.lit ? [1, 0.78, 0.3, 0.2] : [0.01, 0.015, 0.06, j === 0 || j === m ? 0 : 0.62];
-      for (let i = 0; i < n; i++) for (let j = 0; j < m && k + 6 <= SN; j++) [[i, j], [i + 1, j], [i, j + 1], [i, j + 1], [i + 1, j], [i + 1, j + 1]].forEach(([a, b]) => put(at(a, b), al(a, b))); });
+      const V = [], C = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { V.push(at(i, j)); C.push(al(i, j)); }   // 꼭짓점마다 한 번만 계산한다
+      const M = m + 1, pt = o => put(V[o], C[o]);
+      for (let i = 0; i < n; i++) for (let j = 0; j < m && k + 6 <= SN; j++) { const o = i * M + j; pt(o); pt(o + M); pt(o + 1); pt(o + 1); pt(o + M); pt(o + M + 1); } });
     shGeo.setDrawRange(0, k); shGeo.attributes.position.needsUpdate = shGeo.attributes.color.needsUpdate = true;
   }
 
@@ -274,7 +276,7 @@ export async function create(canvas, fxCanvas) {
   function renderFn(s) {
     if (!ok || broken) { ok = false; return false; }
     // 품질 자동 조절(저사양 대비): 프레임 간격이 21.5ms를 넘는 상태가 2초 이어지면 해상도 배율을 한 단계씩 낮춘다 (다시 올리지는 않는다)
-    { const now = performance.now(), gap = qLast ? now - qLast : 0; qLast = now; if (gap > 0 && gap < 120 && !document.hidden) { qAvg += (gap - qAvg) * 0.08; if (qAvg > 21.5) qSlow += gap; else qSlow = Math.max(0, qSlow - gap * 2); if (qSlow > 2000 && qLevel < 3) { qLevel++; qSlow = 0; qAvg = 16; console.info('Sea3D: 품질 단계 ' + qLevel); } } else if (gap >= 120) { qSlow = 0; qAvg = 16; } }
+    { const now = performance.now(), gap = qLast ? now - qLast : 0; qLast = now; if (gap > 0 && gap < 700 && !document.hidden) { qAvg += (Math.min(gap, 90) - qAvg) * 0.08; if (qAvg > 21.5) qSlow += gap; else qSlow = Math.max(0, qSlow - gap * 2); if (qSlow > 2000 && qLevel < 3) { qLevel++; qSlow = 0; qAvg = 16; console.info('Sea3D: 품질 단계 ' + qLevel); } } else if (gap >= 700) { qSlow = 0; qAvg = 16; } }
     const rect = cv.getBoundingClientRect(), w = cv.clientWidth || 1, h = cv.clientHeight || 1, d = Math.min(qLevel ? 1 : 1.5, (window.devicePixelRatio || 1) * Math.max(1, rect.width / Math.max(1, w))) * [1, 0.85, 0.7, 0.58][qLevel];
     const pw = Math.round(w * d), ph = Math.round(h * d);
     if (cv.width !== pw || cv.height !== ph) { renderer.setSize(pw, ph, false); fx.width = w; fx.height = h; }

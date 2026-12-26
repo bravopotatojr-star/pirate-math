@@ -54,7 +54,6 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .bg.on { opacity: 1; }
 .bg.drift { animation: drift 46s ease-in-out infinite alternate; }
 @keyframes drift { from { transform: scale(1.02) translate(-8px, 4px); } to { transform: scale(1.06) translate(10px, -8px); } }
-#dust { display: none; }
 #vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 42%, rgba(43, 24, 10, 0) 58%, rgba(43, 24, 10, 0.42) 100%); }
 
 /* ---------- 인물 ----------

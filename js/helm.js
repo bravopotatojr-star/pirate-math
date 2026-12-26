@@ -165,7 +165,15 @@ const Helm = (() => {
     for (let i = 0; i < 16; i++) { const y0 = i * 44 + 12; g.beginPath(); for (let x = 0; x <= W; x += 24) { const y = y0 + Math.sin(x / 60 + i * 1.7 + t * 0.4) * 4; if (x === 0) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke(); }
     g.strokeStyle = 'rgba(90,55,20,0.55)'; g.lineWidth = 3; g.strokeRect(6, 6, W - 12, H - 12);
   }
+  // 항해 중 작은 지도의 눈금은 한 번 그려 두고 옮겨 찍는다 (매 장면 새로 그리면 느린 기기에서 끊긴다)
+  let gridC = null, gridK = '';
   function drawGrid(dim) {
+    if (S.mode !== 'pilot') return paintGrid(dim);
+    const k = [!!dim, !!S.side, S.use3d, S.cfg.eng, cv.width, cv.height, document.fonts ? document.fonts.status : ''].join();
+    if (k !== gridK || !gridC) { gridC = gridC || document.createElement('canvas'); gridC.width = cv.width; gridC.height = cv.height; const o = g; g = gridC.getContext('2d'); g.setTransform(o.getTransform().a, 0, 0, o.getTransform().d, 0, 0); try { paintGrid(dim); } finally { g = o; } gridK = k; }
+    const m = g.getTransform(); g.drawImage(gridC, 0, 0, cv.width / m.a, cv.height / m.d);
+  }
+  function paintGrid(dim) {
     g.lineWidth = 1;
     for (let x = XMIN; x <= XMAX; x++) { g.strokeStyle = x === 0 ? 'rgba(150,40,25,0.8)' : `rgba(90,55,20,${dim ? 0.14 : 0.26})`; g.beginPath(); g.moveTo(sx(x), sy(YMIN)); g.lineTo(sx(x), sy(YMAX)); g.stroke(); }
     for (let y = YMIN; y <= YMAX; y++) { g.strokeStyle = y === 0 ? 'rgba(150,40,25,0.8)' : `rgba(90,55,20,${dim ? 0.14 : 0.26})`; g.beginPath(); g.moveTo(sx(XMIN), sy(y)); g.lineTo(sx(XMAX), sy(y)); g.stroke(); }
